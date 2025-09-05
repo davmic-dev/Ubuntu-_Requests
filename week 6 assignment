@@ -1,0 +1,30 @@
+import os
+import requests
+from urllib.parse import urlparse
+from uuid import uuid4
+
+def get_image_filename(url):
+    """Extract filename from URL or generate a unique one."""
+    parsed_url = urlparse(url)
+    filename = os.path.basename(parsed_url.path)
+    if not filename or '.' not in filename:
+        filename = f'image_{uuid4().hex}.jpg'
+    return filename
+
+def fetch_image(url, save_dir='Fetched_Images'):
+    """Download image from URL and save it to specified directory."""
+    os.makedirs(save_dir, exist_ok=True)
+    try:
+        response = requests.get(url, timeout=10)
+        response.raise_for_status()  # Raise HTTPError for bad responses
+        filename = get_image_filename(url)
+        filepath = os.path.join(save_dir, filename)
+        with open(filepath, 'wb') as f:
+            f.write(response.content)
+        print(f"✅ Image saved as: {filepath}")
+    except requests.exceptions.RequestException as e:
+        print(f"❌ Failed to fetch image: {e}")
+
+if __name__ == "__main__":
+    image_url = input("Enter the image URL: ").strip()
+    fetch_image(image_url)
